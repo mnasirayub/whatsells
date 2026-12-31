@@ -13,7 +13,7 @@ Choose your area. AI researches the local market and gives you ideas<br>with rea
 
 [Quick start](#quick-start) &nbsp;·&nbsp; [A real report](#a-real-report) &nbsp;·&nbsp; [How it works](#how-it-works) &nbsp;·&nbsp; [AI services](#ai-services) &nbsp;·&nbsp; [Contribute](#contribute)
 
-<img src="docs/demo.webp" alt="Choosing Gojra on a 3D map of Pakistan, watching the research run, and opening the finished report" width="100%">
+<img src="docs/demo.webp" alt="Choosing Lahore on a 3D map of Pakistan, watching the research run, and opening the finished report" width="100%">
 
 <sub>The research is a sped-up replay of a saved report. A real one takes about 10 to 25 minutes.</sub>
 
@@ -45,49 +45,46 @@ http://localhost:4310 in your browser. Choose an area and add your key when the 
 
 ## A real report
 
-This is what WhatSells found for **Gojra**, a tehsil in Punjab, Pakistan: 43 checked facts from 15 websites. Another
-12 claims were left out because they could not be confirmed.
+This is what WhatSells found for **Lahore**, Pakistan, in December 2026: 43 checked facts from 17 websites. Another 14
+claims were left out because they could not be confirmed.
 
-| | Idea | Evidence |
-|---|---|---|
-| 1 | Make maize silage and sell it to livestock farmers | Fair, 3 facts |
-| 2 | Grade and pack guavas, and supply other cities | Thin, 3 facts |
-| 3 | Clean septic tanks and drains | **Strong, 4 facts** |
-| 4 | Make ready compost for orchards | Fair, 3 facts |
+| | Idea | Why there | Evidence |
+|---|---|---|---|
+| 1 | Shoe stitching and finishing workshop | Shoe making around Lahore is skilled but mostly informal, and a footwear hub is planned | Fair, 3 facts |
+| 2 | Vegetable pickling and drying near Bhasin | Growers lose money on surplus cabbage and carrots, with no storage or processing | **Strong, 3 facts** |
+| 3 | Moving and paperwork help for small factories | Factory owners are under pressure to relocate or make their units legal | **Strong, 3 facts** |
 
-It also turned ideas down. A solar installation service was rejected because it would suit any city and local
-installers are already there. A powerloom repair shop was rejected because many looms in the region have closed.
+It also turned four ideas down. Shared rides to Orange Line stations were rejected because the demand rested on one
+comment, rickshaws already serve the route, and two companies had stopped the same service. Electric-bike repair,
+smoke hood fitting for restaurants, and rooms for hospital patients' families had too few checked facts.
 
 <table>
 <tr>
 <td width="50%"><img src="docs/research.webp" alt="The research page at night, with one light on the land for each fact found"></td>
-<td width="50%"><img src="docs/report.webp" alt="The report for Gojra, with one pillar for each idea"></td>
+<td width="50%"><img src="docs/report.webp" alt="The report for Lahore, with one pillar for each idea"></td>
 </tr>
 <tr>
 <td><b>While it works.</b> Each light is one fact found so far.</td>
 <td><b>When it is done.</b> Each pillar is one idea. Taller means more checked facts.</td>
 </tr>
 <tr>
-<td><img src="docs/choose.webp" alt="Choosing Gojra on the 3D map"></td>
+<td><img src="docs/choose.webp" alt="Choosing Lahore on the 3D map"></td>
 <td><img src="docs/checks.webp" alt="Ground checks with a go ahead and a stop condition"></td>
 </tr>
 <tr>
-<td><b>Choose any area.</b> Country, region, district, tehsil.</td>
+<td><b>Choose any area.</b> Country, region, district, and tehsil where there is one.</td>
 <td><b>Before you spend.</b> Checks to do in person, with a clear stop sign.</td>
 </tr>
 </table>
 
 ## How it works
 
-```mermaid
-flowchart LR
-  A[Your area] --> B[Collect climate,<br>economy and map data]
-  B --> C[Research the<br>local market]
-  C --> D[Open every<br>source again]
-  D --> E[Find ideas in<br>the evidence]
-  E --> F[Try to prove<br>each idea wrong]
-  F --> G[Write the<br>start guide]
-```
+1. **Collect** climate, economy and map data for your area.
+2. **Research** the local market: people, farming, trade, problems, infrastructure and rules.
+3. **Open** every source again and look for the quoted words.
+4. **Find** ideas in the facts that are left.
+5. **Try to prove** each idea wrong.
+6. **Write** a start guide with ground checks, steps, costs and risks for each idea that survives.
 
 What cannot be confirmed, and every weak idea, is left out and listed with the reason. Each finished step is saved. A stopped or failed run continues where it left off. The full rules are in
 [docs/DESIGN.md](docs/DESIGN.md).
