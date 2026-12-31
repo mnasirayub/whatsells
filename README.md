@@ -87,11 +87,9 @@ flowchart LR
   D --> E[Find ideas in<br>the evidence]
   E --> F[Try to prove<br>each idea wrong]
   F --> G[Write the<br>start guide]
-  D -. not confirmed .-> X[Left out,<br>with the reason]
-  F -. weak .-> X
 ```
 
-Each finished step is saved. A stopped or failed run continues where it left off. The full rules are in
+What cannot be confirmed, and every weak idea, is left out and listed with the reason. Each finished step is saved. A stopped or failed run continues where it left off. The full rules are in
 [docs/DESIGN.md](docs/DESIGN.md).
 
 ## AI services
