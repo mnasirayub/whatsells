@@ -1,0 +1,35 @@
+{
+  "name": "whatsells",
+  "version": "1.0.0",
+  "description": "Find out which business to start in your town. Choose your area, and AI researches the local market and gives you ideas with real sources and a step-by-step start guide.",
+  "keywords": ["business-ideas", "market-research", "local-business", "entrepreneurship", "ai", "llm", "ai-agent", "cli", "pakistan", "urdu"],
+  "homepage": "https://github.com/mnasirayub/whatsells#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/mnasirayub/whatsells.git" },
+  "bugs": "https://github.com/mnasirayub/whatsells/issues",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "bin": { "whatsells": "bin/whatsells.js" },
+  "files": ["bin", "backend/dist", "frontend/dist/frontend"],
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "tsc -p backend && node --test \"backend/test/*.test.ts\"",
+    "smoke": "node scripts/smoke.mjs",
+    "dev:server": "node --watch-path=backend/src --env-file-if-exists=backend/data/.env backend/src/server.ts",
+    "dev:web": "npm --prefix frontend start",
+    "prepack": "node scripts/build.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "express": "^5.3.0",
+    "ipaddr.js": "^2.5.0",
+    "undici": "^8.14.1",
+    "unpdf": "^3.1.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

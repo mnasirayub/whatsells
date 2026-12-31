@@ -1,0 +1,9 @@
+name: Suggest a change
+description: A new feature, AI service, language or data source
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need, and why?
+    validations:
+      required: true

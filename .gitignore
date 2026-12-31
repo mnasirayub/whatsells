@@ -155,3 +155,13 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# WhatSells: reports, build caches and packed versions
+backend/data/
+.angular/
+*.tgz
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.playwright-mcp/

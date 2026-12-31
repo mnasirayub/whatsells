@@ -1,0 +1,152 @@
+@if (r(); as r) {
+  <header class="top onsky">
+    <div class="said">
+      <h1 class="latin" dir="ltr" [style.--n]="longest(area().name)">{{ area().name }}</h1>
+      <p class="place">{{ place() }}</p>
+      @if (r.status === 'done') {
+        <p class="sum"><strong>{{ webFacts().length }}</strong> {{ t('sumA') }} <strong>{{ sites() }}</strong> {{ t('sumB') }}
+          @if (r.failed.length) { <strong>{{ r.failed.length }}</strong> {{ t('sumC') }} } <strong>{{ t('limit') }}</strong></p>
+        @if (r.ideas?.length) {
+          <ol class="list noprint">
+            @for (i of r.ideas; track i.title; let n = $index) {
+              <li><button type="button" [class.on]="n === open()" [attr.aria-pressed]="n === open()" (click)="show(n)"><b>{{ n + 1 }}</b><span><strong dir="auto">{{ i.title }}</strong><em>{{ t(i.strength.level) }}, {{ i.strength.facts }} {{ t('nFacts') }}</em></span></button></li>
+            }
+          </ol>
+          <p class="note noprint">{{ t('pillarNote') }}</p>
+        }
+      } @else {
+        @if (r.status === 'failed') {
+          <div class="error" role="alert"><strong>{{ t('failed') }}</strong><p>{{ errorText(r.error || '') }}</p>
+            <button type="button" [disabled]="busy()" (click)="resume()">{{ t('resume') }}</button></div>
+          <key-panel class="key" [ask]="askKey()" />
+        }
+        @if (actionError(); as e) { <p class="error" role="alert">{{ actionText(e) }}</p> }
+        @if (r.collected) { <p class="count"><strong>{{ r.collected }}</strong> {{ t('collected') }}</p><p class="note">{{ t('lightNote') }}</p> }
+        <ol class="stages">
+          @for (s of stages; track s) { <li [class]="stageState(s)" [class.halt]="r.status === 'failed'" [attr.aria-current]="stageState(s) === 'now' ? 'step' : null">{{ t('s_' + s) }}</li> }
+        </ol>
+        @if (r.status === 'running') {
+          <p>{{ t('takes') }}</p>
+          <button type="button" [disabled]="stopping()" (click)="stop()">{{ t(stopping() ? 'stopping' : 'stopRun') }}</button>
+        }
+        @if (log().length) {
+          <h2>{{ t('logTitle') }}</h2>
+          <ul class="log">
+            @for (e of log(); track e.t + e.v) { @if (logText(e)) { <li [class]="e.k"><b>{{ t('l_' + e.k) }}</b>&ngsp;<span dir="auto">{{ logText(e) }}</span></li> } }
+          </ul>
+        }
+      }
+    </div>
+  </header>
+
+  <div class="sheet" [class.none]="r.status === 'running'">
+  @if (r.ideas?.length && r.status === 'done') {
+    <section class="ideas wrap">
+      @for (i of r.ideas; track i.title; let n = $index) {
+        <div class="idea" [id]="n === open() ? 'idea' : null" [class.hidden]="n !== open()">
+        <div class="toc noprint" role="group" [attr.aria-label]="t('inIdea')">
+          @for (s of parts(i); track s[0]) { <button type="button" [class.on]="s[0] === part()" [attr.aria-current]="s[0] === part() ? 'true' : null" (click)="jump(s[0])">{{ t(s[1]) }}</button> }
+        </div>
+        <article dir="auto">
+          <h2>{{ i.title }}</h2>
+          <p class="lead">{{ i.oneLiner }}</p>
+          <button type="button" class="noprint" (click)="print()">{{ t('print') }}</button>
+
+          <h4 data-part="why">{{ t('why') }}</h4><p>{{ i.whyHere }}</p>
+          <h4 data-part="evidence">{{ t('evidence') }}</h4>
+          <p class="strength"><em [class]="i.strength.level">{{ t(i.strength.level) }}</em>&ngsp;{{ i.strength.facts }} {{ t('nFacts') }}, {{ i.strength.sites }} {{ t('nSites') }}, {{ i.strength.local }} {{ t('nLocal') }} <span class="row" aria-hidden="true">@for (k of range(i.strength.facts); track k) { <i class="mark" [class.local]="k < i.strength.local"></i> }</span></p>
+          <p class="legend"><i class="mark local"></i> {{ t('markLocal') }} <i class="mark"></i> {{ t('markWider') }}</p>
+          <ul class="facts">@for (f of factsOf(i.factIds); track f.id) { <ng-container [ngTemplateOutlet]="fact" [ngTemplateOutletContext]="{ $implicit: f }" /> }</ul>
+          <div class="pair"><div><h4 data-part="market">{{ t('customers') }}</h4><p>{{ i.customers }}</p></div><div><h4>{{ t('competition') }}</h4><p>{{ i.competition }}</p></div></div>
+          <div class="pair"><div><h4>{{ t('against') }}</h4><p>{{ i.verdict }}</p></div>
+            <div><h4>{{ t('unknowns') }}</h4><ul>@for (u of i.unknowns; track u) { <li>{{ u }}</li> }</ul></div></div>
+
+          @if (i.guide; as g) {
+            <p class="advice">{{ t('advice') }}</p>
+            <div class="before"><h4 data-part="checks">{{ t('checks') }}</h4>
+              <p class="noprint">{{ t('ticks') }} <strong>{{ tickedIn(n, g.groundChecks.length) }} / {{ g.groundChecks.length }}</strong> {{ t('ticked') }}</p>
+              @for (c of g.groundChecks; track c.check; let k = $index) {
+                <div class="check" [class.done]="ticks().has(n + ':' + k)"><label><input type="checkbox" [checked]="ticks().has(n + ':' + k)" (change)="tick(n + ':' + k)"><strong>{{ c.check }}</strong></label><p>{{ c.how }}</p>
+                  <dl>@if (c.goSign) { <div class="go"><dt>{{ t('go') }}</dt><dd>{{ c.goSign }}</dd></div> } @if (c.stopSign) { <div class="stop"><dt>{{ t('stop') }}</dt><dd>{{ c.stopSign }}</dd></div> }</dl></div>
+              }
+            </div>
+            @if (g.smallestStart) { <h4>{{ t('small') }}</h4><p>{{ g.smallestStart }}</p> }
+            <h4 data-part="steps">{{ t('steps') }}</h4>
+            <ol class="steps">@for (s of g.steps; track $index) { <li><span class="when">{{ s.when }}</span><div><strong>{{ s.title }}</strong><p>{{ s.detail }}</p></div></li> }</ol>
+            @if (g.costs.length) {
+              <h4 data-part="costs">{{ t('costs') }}</h4>
+              <table><thead><tr><th>{{ t('item') }}</th><th>{{ t('amount') }}</th></tr></thead><tbody>
+                @for (c of g.costs; track $index) { <tr><td><strong>{{ c.item }}</strong>&ngsp;{{ c.note }}</td>
+                  <td>@if (c.verified) { <bdi>{{ c.amount }}</bdi> <a [href]="c.url" target="_blank" rel="noopener noreferrer">{{ site(c.url) }}</a> } @else { <span class="muted">{{ t('quote') }}</span> }</td></tr> }
+              </tbody></table>
+            }
+            @if (g.licences.length) { <h4>{{ t('licences') }}</h4><ng-container [ngTemplateOutlet]="named" [ngTemplateOutletContext]="{ $implicit: g.licences }" /> }
+            @if (g.support.length) { <h4>{{ t('support') }}</h4><ng-container [ngTemplateOutlet]="named" [ngTemplateOutletContext]="{ $implicit: g.support }" /> }
+            <div class="pair"><div><h4>{{ t('first') }}</h4><ul>@for (x of g.firstCustomers; track x) { <li>{{ x }}</li> }</ul></div>
+              <div><h4 data-part="risks">{{ t('risks') }}</h4><ul>@for (x of g.risks; track x) { <li>{{ x }}</li> }</ul></div></div>
+          }
+        </article>
+        </div>
+      }
+    </section>
+  }
+
+  @if (r.facts && r.status !== 'running') {
+    <section class="found wrap">
+      <h2>{{ t('found') }} <span class="latin">{{ area().name }}</span></h2>
+      <div class="topics">
+      <div class="toc noprint" role="group">
+        @for (g of topics(); track g.k) { <button type="button" [class.on]="g.k === shownTopic()" [attr.aria-pressed]="g.k === shownTopic()" (click)="topic.set(g.k)">{{ t('t_' + g.k) }} <span>{{ g.facts.length }}</span></button> }
+      </div>
+      <div>
+      @for (g of topics(); track g.k) {
+        <div [class.hidden]="g.k !== shownTopic()"><h3>{{ t('t_' + g.k) }}</h3>
+          <ul class="facts">@for (f of g.facts; track f.id) { <ng-container [ngTemplateOutlet]="fact" [ngTemplateOutletContext]="{ $implicit: f }" /> }</ul></div>
+      }
+      </div></div>
+      @if (r.data; as d) {
+        <div class="data">
+          @if (climate(); as c) {
+            <div class="climate"><h3>{{ t('climate') }}</h3>
+              <ng-container [ngTemplateOutlet]="chart" [ngTemplateOutletContext]="{ $implicit: c.rainBars, title: t('rainBy') }" />
+              <ng-container [ngTemplateOutlet]="chart" [ngTemplateOutletContext]="{ $implicit: c.tempBars, title: t('tempBy'), dots: true }" />
+              <p>{{ t('rain') }}: <strong><bdi>{{ c.rain }}</bdi></strong>. <a [href]="c.url" target="_blank" rel="noopener noreferrer">NASA POWER</a></p></div>
+          }
+          @if (d.indicators.length) { <div><h3>{{ t('economy') }}</h3><dl>@for (i of d.indicators; track i.code) { <dt>{{ t(i.code) }}</dt><dd><a [href]="i.url" target="_blank" rel="noopener noreferrer">{{ num(i) }}</a> ({{ i.year }})</dd> }</dl></div> }
+          @if (d.mapped; as m) { @if (m.total) { <div><h3>{{ t('mapped') }}</h3>
+            <ul class="bars" dir="ltr">@for (c of m.counts.slice(0, 8); track c.tag) { <li><span>{{ c.tag }}</span><i [style.width.%]="c.n / m.counts[0]!.n * 100"></i><b>{{ c.n }}</b></li> }</ul>
+            @if (m.counts.length > 8) { <p dir="ltr">@for (c of m.counts.slice(8, 18); track c.tag; let last = $last) { {{ c.tag }} {{ c.n }}{{ last ? '' : ', ' }} }</p> }
+            <p class="muted">{{ t('mappedNote') }}</p><a [href]="m.url" target="_blank" rel="noopener noreferrer">OpenStreetMap</a></div> } }
+        </div>
+      }
+      @if (gaps().length) { <p class="muted">{{ t('missing') }} {{ gaps().join(', ') }}</p> }
+    </section>
+    @if (r.failed.length || r.dropped.length || r.usage) {
+      <section class="thrown wrap">@if (r.failed.length || r.dropped.length) { <details><summary>{{ t('thrown') }} ({{ r.failed.length + r.dropped.length }})</summary>
+        @if (r.dropped.length) { <h4>{{ t('thrownIdeas') }}</h4><ul>@for (d of r.dropped; track $index) { <li dir="auto"><strong>{{ d.title }}</strong>&ngsp;{{ reason(d.reason) }}</li> }</ul> }
+        @if (r.failed.length) { <h4>{{ t('thrownClaims') }}</h4><ul>@for (f of r.failed; track $index) { <li dir="auto">{{ f.claim }} <span class="muted">{{ reason(f.reason) }} ({{ site(f.url) }})</span></li> }</ul> }
+      </details> }
+      @if (r.usage; as u) { <p class="muted noprint">{{ t('usage') }} {{ n(u.input + u.output) }} {{ t('tokens') }}, {{ n(u.searches) }} {{ t('searches') }}. <bdi>{{ r.model }}</bdi>. @if (providerOf(r.provider)?.usageUrl; as url) { <a [href]="url" target="_blank" rel="noopener noreferrer">{{ t('usageSee') }}</a> }</p> }
+      </section>
+    }
+  }
+  </div>
+}
+@if (loadError()) { <p class="error wrap" role="alert">{{ t('loadFail') }} <button type="button" (click)="load()">{{ t('retry') }}</button></p> }
+
+<ng-template #fact let-f>
+  <li dir="auto">{{ f.claim }}
+    <div class="src"><a [href]="f.url" target="_blank" rel="noopener noreferrer">{{ site(f.url) }}</a> <span>{{ t('sc_' + f.scope) }}@if (f.year) {, {{ f.year }}}@if (f.archived) {, {{ t('archived') }}}@if (f.reader) {, {{ t('reader') }}}</span>
+      @if (f.kind === 'web') { <details><summary>{{ t('words') }}</summary><blockquote dir="auto">{{ f.excerpt }}</blockquote></details> }</div>
+  </li>
+</ng-template>
+<ng-template #named let-xs>
+  <ul class="facts">@for (x of xs; track $index) { <li dir="auto"><strong>{{ x.name }}</strong>&ngsp;{{ x.detail }}
+    <div class="src">@if (x.verified) { <a [href]="x.url" target="_blank" rel="noopener noreferrer">{{ site(x.url) }}</a> @if (x.reader) { <span>{{ t('reader') }}</span> } <details><summary>{{ t('words') }}</summary><blockquote dir="auto">{{ x.excerpt }}</blockquote></details> }
+      @else { <span class="warn">{{ t('unconfirmed') }}</span> @if (x.url) { <a [href]="x.url" target="_blank" rel="noopener noreferrer">{{ site(x.url) }}</a> } }</div></li> }</ul>
+</ng-template>
+
+<ng-template #chart let-bars let-title="title" let-dots="dots">
+  <figure [class.dots]="dots"><figcaption>{{ title }}</figcaption>
+    <ol>@for (b of bars; track b.name) { <li tabindex="0" [class.peak]="b.peak" [attr.aria-label]="b.name + ' ' + b.value"><span class="val" aria-hidden="true">{{ b.value }}</span><i [style.height.%]="b.h"></i><span class="mon" aria-hidden="true">{{ b.short }}</span></li> }</ol></figure>
+</ng-template>
